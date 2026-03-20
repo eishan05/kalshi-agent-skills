@@ -1,0 +1,51 @@
+{
+  "skill_name": "kalshi-trading",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a Python script that authenticates with the Kalshi demo API using RSA-PSS signing and places a limit buy order for 10 YES contracts on a market ticker KXBTC-26MAR28-T100000 at $0.50. Use environment variables for credentials. Include proper error handling for 429 rate limits and 409 duplicate order IDs.",
+      "expected_output": "A working Python script with correct RSA-PSS signing (SHA-256, MGF1, salt_length=32), proper auth headers, demo base URL, yes_price_dollars as string, client_order_id, and 429/409 handling.",
+      "files": [],
+      "expectations": [
+        {"text": "Uses RSA-PSS padding (not PKCS1v15) with SHA-256 hash algorithm"},
+        {"text": "Salt length is set to 32 bytes (SHA-256 digest size)"},
+        {"text": "Signs the path string WITHOUT query parameters"},
+        {"text": "Defaults to demo base URL (demo-api.kalshi.co)"},
+        {"text": "Uses yes_price_dollars as a string value, not integer cents"},
+        {"text": "Includes client_order_id for idempotent deduplication"},
+        {"text": "Handles HTTP 429 response with retry/backoff"},
+        {"text": "Handles HTTP 409 response (duplicate order ID)"},
+        {"text": "Timestamp is in milliseconds (multiplied by 1000)"}
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create a Python async script that connects to the Kalshi demo WebSocket, subscribes to the orderbook_delta channel for market ticker KXBTC-26MAR28-T100000, and maintains a local orderbook state. Handle the initial snapshot, apply deltas correctly, and implement reconnection with exponential backoff. Print the best YES bid and ask after each update.",
+      "expected_output": "Python asyncio script with correct WS auth, snapshot/delta handling, ascending array best bid, ask=1-NO bid, reconnection with fresh headers.",
+      "files": [],
+      "expectations": [
+        {"text": "Signs '{timestamp}GET/trade-api/ws/v2' for WebSocket auth"},
+        {"text": "Handles orderbook_snapshot message type"},
+        {"text": "Handles orderbook_delta with add/remove quantity logic"},
+        {"text": "Best bid from LAST element of ascending array"},
+        {"text": "Best YES ask = $1.00 - best NO bid"},
+        {"text": "Reconnection with exponential backoff"},
+        {"text": "Fresh auth headers on each reconnection"}
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write a Python script that fetches my Kalshi portfolio: balance, all open positions, and recent fills. For positions, show the direction (YES/NO), size, and exposure. For fills, show whether I was maker or taker and the fee. Handle pagination for all endpoints. Also check the historical cutoff and fetch any historical fills if my account has old data.",
+      "expected_output": "Python script with balance cents-to-dollars, positive/negative position_fp, cursor pagination, historical cutoff check, historical fills, is_taker field.",
+      "files": [],
+      "expectations": [
+        {"text": "Balance converted from cents to dollars (divides by 100)"},
+        {"text": "Positive position_fp = YES, negative = NO"},
+        {"text": "Cursor-based pagination loop"},
+        {"text": "Calls GET /historical/cutoff"},
+        {"text": "Calls GET /historical/fills for old data"},
+        {"text": "Uses is_taker field for maker/taker distinction"}
+      ]
+    }
+  ]
+}
